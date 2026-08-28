@@ -1,0 +1,476 @@
+
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>24点 · 四则运算练习</title>
+    <style>
+• {
+            box-sizing: border-box;
+            font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+        }
+        body {
+            background: linear-gradient(145deg, #f8f4e8 0%, #e8e0d0 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            margin: 0;
+            padding: 16px;
+        }
+        .game-container {
+            background: #fffdf7;
+            max-width: 640px;
+            width: 100%;
+            padding: 28px 24px 24px;
+            border-radius: 48px 24px 48px 24px;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.15), 0 4px 8px rgba(0, 0, 0, 0.1);
+            border: 2px solid #ccb999;
+        }
+        h1 {
+            margin-top: 0;
+            margin-bottom: 12px;
+            display: flex;
+            justify-content: space-between;
+            align-items: baseline;
+            color: #3e2e1c;
+            font-weight: 600;
+            font-size: 1.9rem;
+            letter-spacing: 1px;
+        }
+        h1 small {
+            font-size: 0.9rem;
+            color: #886e4b;
+            font-weight: 400;
+        }
+        .card-grid {
+            display: flex;
+            gap: 12px;
+            justify-content: center;
+            margin: 16px 0 20px;
+            flex-wrap: wrap;
+        }
+        .num-card {
+            background: #faf3e0;
+            width: 80px;
+            height: 100px;
+            border-radius: 16px;
+            border: 3px solid #a5855d;
+            box-shadow: 0 6px 0 #715c3a, 0 8px 12px rgba(0,0,0,0.2);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 3.2rem;
+            font-weight: 700;
+            color: #2c2c2c;
+            transition: all 0.1s ease;
+            background: linear-gradient(145deg, #fef7e6, #ebddc0);
+        }
+        .num-card span {
+            transform: translateY(-6px);
+            text-shadow: 2px 2px 0 rgba(255, 255, 240, 0.8);
+        }
+        .toolbar {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            margin-bottom: 12px;
+            background: #ede5d3;
+            padding: 12px 12px;
+            border-radius: 40px;
+            border: 1px solid #bea982;
+        }
+        .toolbar button {
+            background: #f5eede;
+            border: 2px solid #a78b63;
+            color: #3d2f1d;
+            font-size: 1rem;
+            font-weight: 600;
+            padding: 8px 12px;
+            min-width: 46px;
+            border-radius: 30px;
+            cursor: pointer;
+            transition: 0.1s;
+            box-shadow: 0 2px 0 #8a6f4b;
+            line-height: 1;
+        }
+        .toolbar button:hover {
+            background: #fff2d6;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 0 #8a6f4b;
+        }
+        .toolbar button:active {
+            transform: translateY(2px);
+            box-shadow: 0 0px 0 #8a6f4b;
+        }
+        .toolbar .op-btn {
+            background: #d8cbb3;
+            border-color: #7a6849;
+            font-size: 1.1rem;
+        }
+        .toolbar .paren-btn {
+            background: #cbbea2;
+            font-family: monospace;
+            font-size: 1rem;
+            font-weight: 500;
+        }
+        .display-area {
+            background: #efe5d2;
+            border-radius: 36px;
+            padding: 20px 18px;
+            border: 2px solid #b3986a;
+            margin: 12px 0 20px;
+        }
+        .expression-box {
+            background: #ffffffd0;
+            backdrop-filter: blur(4px);
+            border-radius: 40px;
+            padding: 14px 18px 10px;
+            box-shadow: inset 0 2px 8px rgba(0,0,0,0.08);
+            font-size: 2rem;
+            font-family: 'Courier New', Courier, monospace;
+            text-align: center;
+            margin-bottom: 6px;
+            min-height: 70px;
+            word-break: break-all;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border: 1px solid #c1aa7e;
+            color: #151310;
+            font-weight: 500;
+            letter-spacing: 1px;
+        }
+        .expression-box:focus-visible {
+            outline: none;
+            background: #fffbe8;
+        }
+        .status {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-top: 10px;
+            padding: 4px 6px;
+        }
+        .score-badge, .result-badge {
+            background: #d7c7ab;
+            padding: 8px 18px;
+            border-radius: 30px;
+            font-weight: 600;
+            box-shadow: inset 0 2px 4px rgba(0,0,0,0.1);
+            font-size: 1.1rem;
+        }
+        .result-badge {
+            min-width: 130px;
+            text-align: center;
+        }
+        .equal-24 {
+            background: #79b578;
+            color: #0a2f0a;
+            box-shadow: 0 0 0 2px #478347;
+        }
+        .not-24 {
+            background: #e4bcbc;
+            color: #5e1f1f;
+        }
+        .ignored {
+            background: #b7ac9a;
+            color: #41403c;
+        }
+        .action-buttons {
+            display: flex;
+            justify-content: center;
+            gap: 16px;
+            margin-top: 18px;
+            flex-wrap: wrap;
+        }
+        .btn-secondary {
+            background: #cbb78c;
+            border: 2px solid #886e41;
+            color: #2c2216;
+            font-weight: 600;
+            font-size: 1.1rem;
+            padding: 12px 22px;
+            border-radius: 50px;
+            cursor: pointer;
+            box-shadow: 0 5px 0 #6b5432;
+            transition: 0.08s linear;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+        }
+        .btn-secondary:hover {
+            background: #d9c69b;
+            transform: translateY(-3px);
+            box-shadow: 0 8px 0 #6b5432;
+        }
+        .btn-secondary:active {
+            transform: translateY(4px);
+            box-shadow: 0 1px 0 #6b5432;
+        }
+        .btn-reset {
+            background: #b9ad97;
+            border-color: #6d5e45;
+        }
+        .footer-help {
+            margin-top: 16px;
+            text-align: center;
+            color: #332b1f;
+            font-size: 0.9rem;
+            background: #e0d6bf;
+            padding: 6px 10px;
+            border-radius: 40px;
+        }
+    </style>
+</head>
+<body>
+    <div class="game-container">
+        <h1>🃏 24点 <small>加减乘除 · 括号</small></h1>
+
+        <!-- 随机数字卡片 -->
+        <div class="card-grid" id="cardGrid"></div>
+
+        <!-- 运算符 & 括号 工具栏 -->
+        <div class="toolbar" id="toolbar">
+            <button class="op-btn" data-op="+">+</button>
+            <button class="op-btn" data-op="-">−</button>
+            <button class="op-btn" data-op="*">×</button>
+            <button class="op-btn" data-op="/">÷</button>
+            <button class="paren-btn" data-paren="(">(</button>
+            <button class="paren-btn" data-paren=")">)</button>
+        </div>
+
+        <!-- 算式展示区 -->
+        <div class="display-area">
+            <div class="expression-box" id="expressionBox" contenteditable="false">( 空白 )</div>
+            <div class="status">
+                <div class="score-badge" id="scoreBadge">未插入</div>
+                <div class="result-badge" id="resultBadge">＝ ？</div>
+            </div>
+        </div>
+
+        <!-- 操作按钮组 -->
+        <div class="action-buttons">
+            <button class="btn-secondary" id="newGameBtn">🔄 新数字</button>
+            <button class="btn-secondary" id="clearExprBtn">🧹 清空</button>
+            <button class="btn-secondary btn-reset" id="evaluateBtn">⚡ 检查结果</button>
+        </div>
+
+        <!-- 快速提示 -->
+        <div class="footer-help">
+            💡 点击数字/运算符/括号插入表达式
+        </div>
+    </div>
+
+    <script>
+        (function() {
+            // 核心数据
+            let currentNumbers = [];        // 存储4个数字
+            let expression = '';            // 当前算式字符串
+            const exprBox = document.getElementById('expressionBox');
+            const scoreBadge = document.getElementById('scoreBadge');
+            const resultBadge = document.getElementById('resultBadge');
+            const cardGrid = document.getElementById('cardGrid');
+
+            // ---------- 辅助函数 ----------
+            // 随机生成4个1-13的整数
+            function generateRandomNumbers() {
+                const nums = [];
+                for (let i = 0; i < 4; i++) {
+                    nums.push(Math.floor(Math.random() * 13) + 1);  // 1~13
+                }
+                return nums;
+            }
+
+            // 更新卡片UI
+            function renderCards() {
+                cardGrid.innerHTML = '';
+                currentNumbers.forEach((num, idx) => {
+                    const card = document.createElement('div');
+                    card.className = 'num-card';
+                    card.innerHTML = `<span>${num}</span>`;
+                    card.setAttribute('data-index', idx);
+                    // 点击卡片插入数字 (如果表达式未满)
+                    card.addEventListener('click', () => {
+                        insertNumber(num);
+                    });
+                    card.addEventListener('keydown', (e) => {
+                        if (e.key === 'Enter' || e.key === ' ') {
+                            e.preventDefault();
+                            insertNumber(num);
+                        }
+                    });
+                    card.setAttribute('tabindex', '0');
+                    card.setAttribute('role', 'button');
+                    card.setAttribute('aria-label', `插入数字 ${num}`);
+                    cardGrid.appendChild(card);
+                });
+            }
+
+            // ---------- 算式动作 ----------
+            // 更新显示区域
+            function updateDisplay() {
+                if (expression === '') {
+                    exprBox.innerText = '（空）';
+                } else {
+                    exprBox.innerText = expression;
+                }
+                // 每次更新不自动计算，但清空状态提示
+                setResultState('idle', false);
+            }
+
+            // 重置状态徽章
+            function setResultState(state, isEqual = false) {
+                if (state === 'evaluated') {
+                    if (isEqual) {
+                        resultBadge.innerText = '✅ = 24';
+                        resultBadge.classList.remove('not-24', 'ignored');
+                        resultBadge.classList.add('equal-24');
+                    } else {
+                        resultBadge.innerText = '❌ ≠ 24';
+                        resultBadge.classList.remove('equal-24', 'ignored');
+                        resultBadge.classList.add('not-24');
+                    }
+                } else if (state === 'invalid') {
+                    resultBadge.innerText = '⚠️ 算式不完整';
+                    resultBadge.classList.remove('equal-24', 'not-24');
+                    resultBadge.classList.add('ignored');
+                } else {
+                    // idle 或 其他
+                    resultBadge.innerText = '＝ ？';
+                    resultBadge.classList.remove('equal-24', 'not-24', 'ignored');
+                    resultBadge.classList.add('ignored');
+                }
+                // 更新scoreBadge显示字符数
+                if (expression === '') {
+                    scoreBadge.innerText = '空';
+                } else {
+                    scoreBadge.innerText = `✏️${expression.length} 字符`;
+                }
+            }
+
+            // 插入数字 (点击卡片)
+            function insertNumber(num) {
+                // 为了避免太快混乱，直接追加
+                expression += String(num);
+                updateDisplay();
+                // 清空旧评估标记
+                setResultState('idle');
+            }
+
+            // 插入运算符/括号 (点击工具栏)
+            function insertToken(token) {
+                expression += token;
+                updateDisplay();
+                setResultState('idle');
+            }
+
+            // 清空表达式
+            function clearExpression() {
+                expression = '';
+                updateDisplay();
+                setResultState('idle');
+            }
+
+            // 新一局随机数字，并清空表达式
+            function newNumbers() {
+                currentNumbers = generateRandomNumbers();
+                renderCards();
+                clearExpression();
+            }
+
+            // ---------- 核心计算与验证 ----------
+            function evaluateExpression() {
+                // 去除两端空格 (实际上构造时中间无空格)
+                const expr = expression.trim();
+                if (expr === '') {
+                    setResultState('invalid');  // 空算式
+                    return;
+                }
+
+                // 快速安全检查：只允许数字、运算符、括号，防注入
+                const allowedPattern = /^[\d+\-*/(). ]+$/;
+                if (!allowedPattern.test(expr)) {
+                    setResultState('invalid');
+                    return;
+                }
+
+                // 尝试计算
+                let computedValue;
+                try {
+                    // 使用 Function 安全的沙盒计算，只做表达式求值
+                    computedValue = new Function(`"use strict"; return (${expr});`)();
+                } catch (e) {
+                    // 括号不匹配等语法错误
+                    setResultState('invalid');
+                    return;
+                }
+
+                if (computedValue === undefined || computedValue === null) {
+                    setResultState('invalid');
+                    return;
+                }
+
+                // 判断是否为24 (考虑浮点误差)
+                const target = 24;
+                const isApproxEqual = Math.abs(computedValue - target) < 1e-9;
+                if (isApproxEqual) {
+                    // 真正等于24
+                    setResultState('evaluated', true);
+                } else {
+                    setResultState('evaluated', false);
+                }
+            }
+
+            // ---------- 初始化与新游戏 ----------
+            function initGame() {
+                currentNumbers = generateRandomNumbers();
+                renderCards();
+                expression = '';
+                updateDisplay();
+                setResultState('idle');
+            }
+
+            // ---------- 事件绑定 ----------
+            document.getElementById('toolbar').addEventListener('click', (e) => {
+                const opBtn = e.target.closest('.op-btn');
+                const parenBtn = e.target.closest('.paren-btn');
+                if (opBtn) {
+                    const op = opBtn.dataset.op;
+                    insertToken(op);
+                } else if (parenBtn) {
+                    const paren = parenBtn.dataset.paren;
+                    insertToken(paren);
+                }
+            });
+
+            // 新数字按钮
+            document.getElementById('newGameBtn').addEventListener('click', () => {
+                newNumbers();
+            });
+
+            // 清空算式
+            document.getElementById('clearExprBtn').addEventListener('click', () => {
+                clearExpression();
+            });
+
+            // 评估按钮
+            document.getElementById('evaluateBtn').addEventListener('click', () => {
+                evaluateExpression();
+            });
+
+            // 额外支持键盘快捷删除？简化：界面无删除，但可以清空
+            // 但是用户可通过“清空”重置，并且可以继续在末尾追加。
+
+            // 可在表达式框外点击数字继续添加，点击卡片已经绑定
+
+            // 对表达式框进行click聚焦无操作，只用于展示。
+            // 启动！
+            initGame();
+        })();
+    </script>
+</body>
+</html>
